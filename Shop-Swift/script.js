@@ -6,7 +6,9 @@
 const button = document.getElementById("shopBtn");
 
 button.addEventListener("click", function() {
-    alert("Welcome to Shop Swift!");
+    document.getElementById("products").scrollIntoView({
+        behavior: "smooth"
+    });
 });
 
 
@@ -14,7 +16,23 @@ button.addEventListener("click", function() {
 // 2. CART SETUP
 // ========================================
 
-let cart = JSON.parse(localStorage.getItem("cart")) || [];
+function readStoredArray(key) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(value) ? value : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+let cart = readStoredArray("cart").filter(function(item) {
+    return item && item.name && Number.isFinite(Number(item.price)) &&
+        Number.isInteger(Number(item.quantity)) && Number(item.quantity) > 0;
+}).map(function(item) {
+    item.price = Number(item.price);
+    item.quantity = Number(item.quantity);
+    return item;
+});
 
 const cartDisplay = document.getElementById("cart-count");
 const cartItems = document.getElementById("cart-items");
@@ -40,15 +58,19 @@ let selectedCategory = "all";
 function renderProducts(productsToDisplay) {
 
     productContainer.innerHTML = "";
+    document.getElementById("results-count").textContent =
+        productsToDisplay.length + (productsToDisplay.length === 1 ? " find" : " finds");
 
     if (productsToDisplay.length === 0) {
-        productContainer.innerHTML = "<p>No products found.</p>";
+        productContainer.innerHTML = '<p class="empty-message">No products found. Try another search.</p>';
         return;
     }
 
     productsToDisplay.forEach(function(product) {
 
         const card = document.createElement("div");
+        const category = product.category || "Everyday";
+        const description = product.description || "A thoughtful pick for your everyday.";
 
         card.classList.add("product-card");
 
@@ -57,15 +79,19 @@ function renderProducts(productsToDisplay) {
         card.dataset.price = product.price;
 
         card.innerHTML = `
-            <img src="${product.image}" alt="${product.name}">
-
-            <h3>${product.name}</h3>
-
-            <p>Price: ₹${product.price.toLocaleString("en-IN")}</p>
-
-            <button class="add-cart">Add to Cart</button>
-
-            <button class="details-btn">View Details</button>
+            <div class="product-image-wrap">
+                <img src="${product.image}" alt="${product.name}" loading="lazy">
+                <span class="category-tag">${category}</span>
+            </div>
+            <div class="product-copy">
+                <h3>${product.name}</h3>
+                <p class="product-description">${description}</p>
+                <p class="product-price">₹${product.price.toLocaleString("en-IN")}</p>
+                <div class="product-actions">
+                    <button class="add-cart" type="button">Add to cart</button>
+                    <button class="details-btn" type="button">Quick view</button>
+                </div>
+            </div>
         `;
 
         productContainer.appendChild(card);
@@ -105,15 +131,15 @@ function displayCart() {
 
             <p>Price: ₹${item.price.toLocaleString("en-IN")}</p>
 
-            <button class="decrease" data-index="${index}">-</button>
-
-            <span>${item.quantity}</span>
-
-            <button class="increase" data-index="${index}">+</button>
+            <div class="quantity-control">
+                <button class="decrease" data-index="${index}" type="button" aria-label="Decrease ${item.name} quantity">−</button>
+                <span>${item.quantity}</span>
+                <button class="increase" data-index="${index}" type="button" aria-label="Increase ${item.name} quantity">+</button>
+            </div>
 
             <p>Subtotal: ₹${itemTotal.toLocaleString("en-IN")}</p>
 
-            <button class="remove" data-index="${index}">Remove</button>
+            <button class="remove-btn remove" data-index="${index}" type="button">Remove</button>
         `;
 
         cartItems.appendChild(cartItem);
@@ -153,13 +179,18 @@ productContainer.addEventListener("click", function(e) {
             existingProduct.quantity++;
         } else {
             cart.push({
+                id: Number(productCard.dataset.id),
                 name: name,
                 price: price,
+                image: products.find(function(product) {
+                    return product.id === Number(productCard.dataset.id);
+                }).image,
                 quantity: 1
             });
         }
 
         displayCart();
+        showToast(name + " added to your cart");
 
     }
 
@@ -172,7 +203,10 @@ productContainer.addEventListener("click", function(e) {
 
 cartItems.addEventListener("click", function(e) {
 
+    if (!e.target.dataset.index) return;
+
     const index = Number(e.target.dataset.index);
+    if (!Number.isInteger(index) || !cart[index]) return;
 
     if (e.target.classList.contains("increase")) {
 
@@ -235,6 +269,11 @@ filterButtons.forEach(function(btn) {
     btn.addEventListener("click", function() {
 
         selectedCategory = btn.dataset.category;
+        filterButtons.forEach(function(filterButton) {
+            const isSelected = filterButton === btn;
+            filterButton.classList.toggle("active", isSelected);
+            filterButton.setAttribute("aria-pressed", String(isSelected));
+        });
 
         filterProducts();
 
@@ -260,7 +299,8 @@ checkoutButton.addEventListener("click", function() {
 
     }
 
-    checkoutForm.style.display = "block";
+    checkoutForm.hidden = false;
+    checkoutForm.scrollIntoView({ behavior: "smooth", block: "start" });
 
 });
 
@@ -276,14 +316,14 @@ function displayOrderHistory() {
     const orderHistoryList =
         document.getElementById("order-history-list");
 
-    const orders = JSON.parse(localStorage.getItem("orders")) || [];
+    const orders = readStoredArray("orders");
 
     orderHistoryList.innerHTML = "";
 
     if (orders.length === 0) {
 
         orderHistoryList.innerHTML =
-            "<p>No previous orders found.</p>";
+            '<p class="empty-message">No previous orders found.</p>';
 
         return;
 
@@ -384,7 +424,7 @@ function displayOrderHistory() {
 
 const orderForm = document.getElementById("order-form");
 
-orderForm.addEventListener("submit", function(e) {
+orderForm.addEventListener("submit", async function(e) {
 
     e.preventDefault();
 
@@ -441,10 +481,36 @@ orderForm.addEventListener("submit", function(e) {
 
     };
 
+    try {
+        const response = await fetch(API_BASE_URL + "/api/orders", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                customer: order.customer,
+                products: cart.map(function(item) {
+                    return {
+                        id: item.id,
+                        name: item.name,
+                        quantity: item.quantity
+                    };
+                })
+            })
+        });
+
+        if (response.ok) {
+            const savedOrder = await response.json();
+            order.orderId = savedOrder.orderId;
+            order.createdAt = savedOrder.createdAt;
+        }
+    } catch (error) {
+        console.warn("Order API unavailable; keeping a local copy.", error);
+    }
 
     // Save order in LocalStorage
 
-    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+    let orders = readStoredArray("orders");
 
     orders.push(order);
 
@@ -484,8 +550,11 @@ orderForm.addEventListener("submit", function(e) {
         "Total: ₹" + total.toLocaleString("en-IN");
 
 
-    document.getElementById("order-confirmation").style.display =
-        "block";
+    document.getElementById("order-confirmation").hidden = false;
+    document.getElementById("order-confirmation").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
 
 
     // Clear cart after successful order
@@ -494,7 +563,7 @@ orderForm.addEventListener("submit", function(e) {
 
     displayCart();
 
-    checkoutForm.style.display = "none";
+    checkoutForm.hidden = true;
 
     orderForm.reset();
 
@@ -540,7 +609,9 @@ productContainer.addEventListener("click", function(e) {
         document.getElementById("modal-description").textContent =
             selectedProduct.description;
 
-        productModal.style.display = "block";
+        productModal.classList.add("open");
+        productModal.setAttribute("aria-hidden", "false");
+        closeModal.focus();
 
     }
 
@@ -551,7 +622,8 @@ productContainer.addEventListener("click", function(e) {
 
 closeModal.addEventListener("click", function() {
 
-    productModal.style.display = "none";
+    productModal.classList.remove("open");
+    productModal.setAttribute("aria-hidden", "true");
 
 });
 
@@ -562,10 +634,18 @@ window.addEventListener("click", function(e) {
 
     if (e.target === productModal) {
 
-        productModal.style.display = "none";
+        productModal.classList.remove("open");
+        productModal.setAttribute("aria-hidden", "true");
 
     }
 
+});
+
+window.addEventListener("keydown", function(e) {
+    if (e.key === "Escape" && productModal.classList.contains("open")) {
+        productModal.classList.remove("open");
+        productModal.setAttribute("aria-hidden", "true");
+    }
 });
 
 
@@ -573,9 +653,48 @@ window.addEventListener("click", function(e) {
 // 13. FETCH PRODUCTS FROM BACKEND API
 // ========================================
 
-const API_URL = "https://didactic-guide-q76pg9pp94xr299v-5000.app.github.dev/api/products";
+const API_BASE_URL = window.SHOP_SWIFT_API_URL ||
+    (["5500", "5501", "5502"].includes(window.location.port)
+        ? "http://localhost:5000"
+        : window.location.origin);
+const PRODUCTS_URL = API_BASE_URL + "/api/products";
 
-fetch(API_URL)
+const fallbackProducts = [
+    {
+        id: 1,
+        name: "Wireless Headphones",
+        price: 1999,
+        category: "electronics",
+        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85",
+        description: "High-quality wireless headphones with clear sound."
+    },
+    {
+        id: 2,
+        name: "Smart Watch",
+        price: 2499,
+        category: "accessories",
+        image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=85",
+        description: "Smart watch with useful fitness and health tracking features."
+    },
+    {
+        id: 3,
+        name: "Sports Shoes",
+        price: 1799,
+        category: "fashion",
+        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=85",
+        description: "Comfortable sports shoes for everyday activities."
+    },
+    {
+        id: 4,
+        name: "Travel Backpack",
+        price: 999,
+        category: "fashion",
+        image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=85",
+        description: "Spacious backpack for travel and daily use."
+    }
+];
+
+fetch(PRODUCTS_URL)
 
     .then(function(response) {
 
@@ -603,8 +722,9 @@ fetch(API_URL)
 
         console.log("Error fetching products:", error);
 
-        productContainer.innerHTML =
-            "<p>Unable to load products. Please check whether the backend server is running.</p>";
+        products = fallbackProducts;
+        renderProducts(products);
+        showToast("Showing the local collection while the server reconnects");
 
     });
 
@@ -621,22 +741,21 @@ const orderHistoryList =
 
 historyButton.addEventListener("click", function() {
 
-    if (orderHistoryList.style.display === "none") {
-
-        orderHistoryList.style.display = "block";
+    if (orderHistoryList.hidden) {
 
         // Load the latest saved orders when history is opened
         displayOrderHistory();
 
-        historyButton.textContent = "Hide Order History";
+        historyButton.textContent = "Hide order history";
+        orderHistoryList.hidden = false;
 
     }
 
     else {
 
-        orderHistoryList.style.display = "none";
+        orderHistoryList.hidden = true;
 
-        historyButton.textContent = "View Order History";
+        historyButton.textContent = "View order history";
 
     }
 
@@ -648,3 +767,16 @@ historyButton.addEventListener("click", function() {
 // ========================================
 
 displayCart();
+
+
+let toastTimeout;
+
+function showToast(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.classList.add("visible");
+    window.clearTimeout(toastTimeout);
+    toastTimeout = window.setTimeout(function() {
+        toast.classList.remove("visible");
+    }, 2200);
+}

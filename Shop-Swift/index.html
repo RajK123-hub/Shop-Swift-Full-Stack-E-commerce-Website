@@ -1,245 +1,157 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-    <title>Shop Swift</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+    <title>Shop Swift | Find your next favorite</title>
+    <link rel="preconnect" href="https://images.unsplash.com">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <!-- Navbar -->
-    <nav>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Main navigation">
+            <a class="brand" href="#home"><span class="brand-mark">S</span> Shop Swift</a>
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#products">Shop</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a class="cart-link" href="#cart">Cart <span id="cart-count">0</span></a></li>
+            </ul>
+        </nav>
+    </header>
 
-        <h2>Shop Swift</h2>
+    <main>
+        <section id="home" class="hero">
+            <div class="hero-content">
+                <span class="eyebrow">A little something for everyone</span>
+                <h1>Good finds.<br><span>Great everyday.</span></h1>
+                <p>Discover thoughtful picks for your day, your style, and everywhere in between.</p>
+                <button id="shopBtn" class="primary-button" type="button">Explore the collection <span aria-hidden="true">→</span></button>
+                <div class="hero-note"><span class="sparkle" aria-hidden="true">✦</span> Curated favorites, just a click away</div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="hero-orbit"></div>
+                <div class="hero-sticker">FIND<br>YOUR<br>FAVORITE</div>
+                <div class="hero-decoration hero-decoration-one">✳</div>
+                <div class="hero-decoration hero-decoration-two">✦</div>
+            </div>
+        </section>
 
-        <ul>
-            <li><a href="#home">Home</a></li>
-            <li><a href="#products">Products</a></li>
-            <li><a href="#about">About</a></li>
-            <li><a href="#cart">Cart (<span id="cart-count">0</span>)</a></li>
-        </ul>
+        <section class="products section-wrap" id="products">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">The good stuff</span>
+                    <h2>Shop the collection</h2>
+                </div>
+                <p>Everyday essentials, picked with you in mind.</p>
+            </div>
 
-    </nav>
+            <div class="product-toolbar">
+                <label class="search-box" for="searchInput">
+                    <span aria-hidden="true">⌕</span>
+                    <input type="search" id="searchInput" placeholder="Search products..." autocomplete="off">
+                </label>
+                <div class="category-filter" aria-label="Filter products by category">
+                    <button class="filter-btn active" type="button" data-category="all" aria-pressed="true">All finds</button>
+                    <button class="filter-btn" type="button" data-category="electronics" aria-pressed="false">Electronics</button>
+                    <button class="filter-btn" type="button" data-category="fashion" aria-pressed="false">Fashion</button>
+                    <button class="filter-btn" type="button" data-category="accessories" aria-pressed="false">Accessories</button>
+                </div>
+            </div>
+            <p class="results-count" id="results-count" aria-live="polite">Loading your finds...</p>
+            <div class="product-container" id="product-container">
+                <p class="loading-message">Loading products...</p>
+            </div>
+        </section>
 
-
-    <!-- Welcome Section -->
-    <section id="home" class="hero">
-
-        <h1>Welcome to Shop Swift</h1>
-
-        <p>Find your favourite products at the best prices.</p>
-
-        <button id="shopBtn">Shop Now</button>
-
-    </section>
-
-
-    <!-- Products Section -->
-    <section class="products" id="products">
-
-        <h2>Our Products</h2>
-
-        <!-- Search Bar -->
-        <input
-            type="text"
-            id="searchInput"
-            placeholder="Search products..."
-        >
-
-        <!-- Category Filter -->
-        <div class="category-filter">
-
-            <button class="filter-btn" data-category="all">
-                All
-            </button>
-
-            <button class="filter-btn" data-category="electronics">
-                Electronics
-            </button>
-
-            <button class="filter-btn" data-category="fashion">
-                Fashion
-            </button>
-
-            <button class="filter-btn" data-category="accessories">
-                Accessories
-            </button>
-
+        <div id="product-modal" class="modal" aria-hidden="true">
+            <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-name">
+                <button id="close-modal" class="modal-close" type="button" aria-label="Close product details">&times;</button>
+                <img id="modal-image" src="" alt="">
+                <div class="modal-copy">
+                    <span class="eyebrow">A closer look</span>
+                    <h2 id="modal-name"></h2>
+                    <h3 id="modal-price"></h3>
+                    <p id="modal-description"></p>
+                </div>
+            </div>
         </div>
 
-        <!-- Dynamic Product Container -->
-        <div class="product-container" id="product-container">
-
-            <p>Loading products...</p>
-
-        </div>
-
-    </section>
-
-
-    <!-- Product Details Modal -->
-    <div id="product-modal" class="modal">
-
-        <div class="modal-content">
-
-            <span id="close-modal">&times;</span>
-
-            <h2 id="modal-name"></h2>
-
-            <img id="modal-image" src="" alt="Product Image">
-
-            <h3 id="modal-price"></h3>
-
-            <p id="modal-description"></p>
-
-        </div>
-
-    </div>
-
-
-    <!-- About Section -->
-    <section id="about" class="about">
-
-        <h2>About Shop Swift</h2>
-
-        <p>
-            Shop Swift is an online shopping platform where you can
-            explore products, compare prices, add products to your cart,
-            and place orders easily.
-        </p>
-
-    </section>
-
-
-    <!-- Shopping Cart Section -->
-    <section class="cart-section" id="cart">
-
-        <h2>Shopping Cart</h2>
-
-        <div id="cart-items">
-
-            <p>Your cart is empty.</p>
-
-        </div>
-
-        <h3 id="total-price">Total: ₹0</h3>
-
-        <button id="checkout-btn">Proceed to Checkout</button>
-
-
-        <!-- Checkout Form -->
-        <div id="checkout-form" style="display: none;">
-
-            <h2>Customer Details</h2>
-
-            <form id="order-form">
-
-                <label>Full Name:</label>
-
-                <input
-                    type="text"
-                    id="customer-name"
-                    placeholder="Enter your name"
-                    required
-                >
-
-                <br><br>
-
-                <label>Email:</label>
-
-                <input
-                    type="email"
-                    id="customer-email"
-                    placeholder="Enter your email"
-                    required
-                >
-
-                <br><br>
-
-                <label>Phone Number:</label>
-
-                <input
-                    type="tel"
-                    id="customer-phone"
-                    placeholder="Enter phone number"
-                    required
-                >
-
-                <br><br>
-
-                <label>Delivery Address:</label>
-
-                <textarea
-                    id="customer-address"
-                    placeholder="Enter your full address"
-                    required
-                ></textarea>
-
-                <br><br>
-
-                <button type="submit">Place Order</button>
-
-            </form>
-
-        </div>
-
-    </section>
-
-
-    <!-- Order Confirmation Section -->
-    <section id="order-confirmation" style="display: none;">
-
-        <h2>Order Placed Successfully!</h2>
-
-        <p>Thank you for shopping with Shop Swift.</p>
-
-        <h3>Order Details</h3>
-
-        <p>
-            <strong>Order ID:</strong>
-            <span id="order-id"></span>
-        </p>
-
-        <p>
-            <strong>Customer Name:</strong>
-            <span id="order-customer"></span>
-        </p>
-
-        <div id="ordered-products"></div>
-
-        <h3 id="order-total"></h3>
-
-    </section>
-
-
-    <!-- Order History Section -->
-
-<section class="order-history">
-
-    <h2>My Order History</h2>
-
-    <button id="history-btn">View Order History</button>
-
-    <div id="order-history-list" style="display: none;">
-    </div>
-
-</section>
-
-
-
-    <!-- Footer -->
-    <footer>
-
-        <p>&copy; 2026 Shop Swift. All rights reserved.</p>
-
+        <section id="about" class="about section-wrap">
+            <div class="about-mark" aria-hidden="true">S<span>✦</span></div>
+            <div>
+                <span class="eyebrow">A little about us</span>
+                <h2>Shopping should feel simple.</h2>
+                <p>Shop Swift brings together useful, feel-good finds in one easy place. Browse, compare, and make them yours without the fuss.</p>
+            </div>
+        </section>
+
+        <section class="cart-section section-wrap" id="cart">
+            <div class="section-heading cart-heading">
+                <div>
+                    <span class="eyebrow">Your picks</span>
+                    <h2>Shopping cart</h2>
+                </div>
+                <a href="#products" class="text-link">Keep exploring <span aria-hidden="true">→</span></a>
+            </div>
+            <div id="cart-items"><p>Your cart is empty.</p></div>
+            <div class="cart-summary">
+                <h3 id="total-price">Total: ₹0</h3>
+                <button id="checkout-btn" class="primary-button" type="button">Proceed to checkout</button>
+            </div>
+
+            <div id="checkout-form" hidden>
+                <h2>Your delivery details</h2>
+                <form id="order-form">
+                    <label for="customer-name">Full name</label>
+                    <input type="text" id="customer-name" placeholder="Enter your name" required>
+                    <label for="customer-email">Email</label>
+                    <input type="email" id="customer-email" placeholder="Enter your email" required>
+                    <label for="customer-phone">Phone number</label>
+                    <input type="tel" id="customer-phone" placeholder="Enter phone number" required>
+                    <label for="customer-address">Delivery address</label>
+                    <textarea id="customer-address" placeholder="Enter your full address" required></textarea>
+                    <button class="primary-button" type="submit">Place order</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="order-confirmation" class="order-confirmation section-wrap" hidden>
+            <h2>Order placed successfully!</h2>
+            <p>Thank you for shopping with Shop Swift.</p>
+            <h3>Order details</h3>
+            <p><strong>Order ID:</strong> <span id="order-id"></span></p>
+            <p><strong>Customer name:</strong> <span id="order-customer"></span></p>
+            <div id="ordered-products"></div>
+            <h3 id="order-total"></h3>
+        </section>
+
+        <section class="order-history section-wrap">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">Your past picks</span>
+                    <h2>Order history</h2>
+                </div>
+                <button id="history-btn" class="outline-button" type="button">View order history</button>
+            </div>
+            <div id="order-history-list" hidden></div>
+        </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <footer class="site-footer">
+        <a class="brand" href="#home"><span class="brand-mark">S</span> Shop Swift</a>
+        <p>&copy; 2026 Shop Swift. Made for your everyday.</p>
+        <a href="#home">Back to top ↑</a>
     </footer>
 
-
-    <!-- JavaScript -->
     <script src="script.js"></script>
-
 </body>
 
 </html>

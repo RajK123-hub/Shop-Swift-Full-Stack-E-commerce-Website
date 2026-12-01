@@ -65,17 +65,20 @@ git clone https://github.com/RajK123-hub/Shop-Swift-Full-Stack-E-commerce-Websit
 ```bash
 cd Shop-Swift-Full-Stack-E-commerce-Website/backend
 npm install
-node server.js
+npm start
 ```
 
-The backend runs on port `5000`.
+The backend runs on port `5000` by default. You can change it with `PORT`.
+The backend also serves the frontend files, so opening
+`http://localhost:5000` is the simplest way to run the complete app.
 
 ### 3. Configure the frontend API
 
-In `shop-Swift/script.js`, configure `API_URL` with the URL of your running backend API:
+When the frontend is served separately (for example with Live Server), set
+`window.SHOP_SWIFT_API_URL` before `script.js` loads:
 
 ```javascript
-const API_URL = "YOUR_BACKEND_API_URL/api/products";
+window.SHOP_SWIFT_API_URL = "http://localhost:5000";
 ```
 
 ### 4. Run the frontend
