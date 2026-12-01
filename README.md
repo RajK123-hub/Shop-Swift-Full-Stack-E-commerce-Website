@@ -4,6 +4,10 @@ Shop Swift is a web-based e-commerce application that allows users to browse pro
 
 The project is being developed using **HTML, CSS, JavaScript, Node.js, and Express.js**, with the goal of building a complete full-stack e-commerce application.
 
+## 🌐 Live Website
+
+[Open Shop Swift](https://shop-swift-full-stack-e-commerce-website.onrender.com)
+
 ## 🚀 Features
 
 - **Product Listing:** Dynamically fetch and display products from the backend API.
@@ -33,6 +37,7 @@ The project is being developed using **HTML, CSS, JavaScript, Node.js, and Expre
 
 **Deployment**
 - Vercel (Frontend)
+- Render (Backend/API)
 - GitHub (Source Code)
 
 ## 📁 Project Structure
@@ -87,9 +92,8 @@ Open `shop-Swift/index.html` using VS Code Live Server.
 
 ## 🌐 Deployment
 
-The frontend is deployed using Vercel.
-
-The backend currently runs through GitHub Codespaces and needs to be running for the deployed frontend to fetch products.
+The frontend is deployed using Vercel, and the backend/API is deployed using Render.
+The live Render deployment is linked above.
 
 ## 🔮 Future Improvements
 
